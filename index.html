@@ -19,13 +19,10 @@ main{position:relative;z-index:1;min-height:100%;display:flex;flex-direction:col
 
 /* Merry Christmas, written in */
 h1{margin:0;width:min(92vw,720px)}
-h1 svg{display:block;width:100%;height:auto;overflow:visible}
-h1 text{font-family:'Great Vibes',cursive;font-size:118px;fill:var(--gold);fill-opacity:0;stroke:var(--gold);stroke-width:1.4;stroke-dasharray:900;stroke-dashoffset:900}
-.go h1 svg{animation:write 3s cubic-bezier(.45,.1,.4,1) .8s both}
-.go h1 text{animation:draw 3s ease-in-out .8s forwards,fillin 1.2s ease 3s forwards}
-@keyframes write{from{clip-path:inset(-20% 100% -20% -5%)}to{clip-path:inset(-20% -5% -20% -5%)}}
-@keyframes draw{to{stroke-dashoffset:0}}
-@keyframes fillin{to{fill-opacity:1;stroke-width:0}}
+h1 svg{display:block;width:100%;height:auto;overflow:visible;-webkit-mask:linear-gradient(90deg,#000 40%,transparent 60%) 100% 0/250% 100% no-repeat;mask:linear-gradient(90deg,#000 40%,transparent 60%) 100% 0/250% 100% no-repeat}
+h1 text{font-family:'Great Vibes',cursive;font-size:118px;fill:var(--gold)}
+.go h1 svg{animation:write 3.2s cubic-bezier(.4,.1,.45,1) .8s forwards}
+@keyframes write{to{-webkit-mask-position:0 0;mask-position:0 0}}
 
 /* photo stage */
 .stage{position:relative;width:min(88vw,620px,64dvh);aspect-ratio:3/2;margin-bottom:clamp(40px,9dvh,90px)}
@@ -57,7 +54,7 @@ h2{margin:0;font:400 clamp(36px,7.5vw,56px)/1.05 'DM Serif Display',Georgia,seri
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
-  h1 text{fill-opacity:1;stroke-width:0}
+  h1 svg{-webkit-mask:none;mask:none}
   .us,.house,h2,.date,.tour{opacity:1;transform:none}
   .us{transform:translateX(-50%)}
   .again{display:none}
@@ -134,7 +131,9 @@ h2{margin:0;font:400 clamp(36px,7.5vw,56px)/1.05 'DM Serif Display',Georgia,seri
     timers.push(setTimeout(burst, 6600), setTimeout(() => root.classList.add('done'), 9500));
   };
   document.getElementById('again').addEventListener('click', play);
-  if (!still) (document.fonts ? document.fonts.ready : Promise.resolve()).then(play);
+  // wait for the script font itself (max 2.5s) so the title never swaps fonts mid-write
+  const fontReady = document.fonts ? Promise.race([document.fonts.load('118px "Great Vibes"').then(() => document.fonts.ready), new Promise(r => setTimeout(r, 2500))]) : Promise.resolve();
+  if (!still) fontReady.then(play, play);
 }
 </script>
 </body>
